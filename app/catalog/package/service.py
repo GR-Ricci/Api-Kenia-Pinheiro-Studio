@@ -43,7 +43,7 @@ def _obter_dono_pacote(id_pacote):
 
 
 def _pode_editar(usuario_logado, id_dono_pacote):
-    if usuario_logado["tipo"] == "ADMIN":
+    if usuario_logado["tipo"] in ("ADMIN", "SUPERADMIN"):
         return True
     id_prof_logado = model.obter_id_profissional_por_usuario(usuario_logado["id"])
     return id_prof_logado is not None and id_prof_logado == id_dono_pacote
@@ -59,6 +59,9 @@ def _montar(pacote_dict, itens):
         "itens": [
             {
                 "id": i["id"],
+                "id_profissional": i["id_profissional"],
+                "nome_profissional": i["nome_profissional"],
+                "imagem_profissional_url": i["imagem_profissional_url"],
                 "id_subservico": i["id_subservico"],
                 "nome_subservico": i["nome_subservico"],
                 "nome_servico": i["nome_servico"],

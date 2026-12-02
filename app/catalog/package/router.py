@@ -14,7 +14,7 @@ router = APIRouter(tags=["Package"])
 
 
 def _requer_profissional_ou_admin(usuario_logado):
-    if usuario_logado["tipo"] not in ("ADMIN", "PROFISSIONAL"):
+    if usuario_logado["tipo"] not in ("ADMIN", "PROFISSIONAL", "SUPERADMIN"):
         raise HTTPException(status_code=403, detail="Acesso negado.")
 
 
@@ -39,13 +39,26 @@ def criar_pacote(dados: PacoteRequest, usuario_logado=Depends(validar_token)):
         raise HTTPException(status_code=400, detail=str(erro))
 
 
+@router.get("/pacotes-publicos", response_model=list[PacoteResponse])
+def listar_pacotes_publicos():
+    """Lista pacotes ativos para a página pública de serviços."""
+    return [pacote for pacote in service.listar_todos() if pacote["ativo"] is not False]
+
 @router.get("/pacotes", response_model=list[PacoteResponse])
 def listar_pacotes(usuario_logado=Depends(validar_token)):
     _requer_profissional_ou_admin(usuario_logado)
-    if usuario_logado["tipo"] == "ADMIN":
-        return service.listar_todos()
     id_prof = _id_profissional_logado(usuario_logado)
     return service.listar_do_profissional(id_prof)
+
+
+@router.get("/pacotes/profissional/{id_profissional}", response_model=list[PacoteResponse])
+def listar_pacotes_de_profissional(
+    id_profissional: int,
+    usuario_logado=Depends(validar_token),
+):
+    if usuario_logado["tipo"] not in ("ADMIN", "SUPERADMIN"):
+        raise HTTPException(status_code=403, detail="Acesso negado.")
+    return service.listar_do_profissional(id_profissional)
 
 
 @router.post("/pacotes/subservico-rapido", response_model=SubservicoRapidoResponse)

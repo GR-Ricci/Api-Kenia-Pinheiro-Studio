@@ -12,7 +12,7 @@ router = APIRouter(tags=["Category"])
 
 
 def _requer_admin(usuario_logado):
-    if usuario_logado["tipo"] != "ADMIN":
+    if usuario_logado["tipo"] not in ("ADMIN", "SUPERADMIN"):
         raise HTTPException(status_code=403, detail="Acesso negado.")
 
 
@@ -26,7 +26,7 @@ def criar_categoria(dados: CategoryRequest, usuario_logado=Depends(validar_token
 
 
 @router.get("/categorias", response_model=list[CategoryResponse])
-def listar_todas_categorias(usuario_logado=Depends(validar_token)):
+def listar_todas_categorias():
     return service.obter_categorias()
 
 

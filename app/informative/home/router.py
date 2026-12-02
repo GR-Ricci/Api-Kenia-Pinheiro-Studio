@@ -15,7 +15,7 @@ def obter_home():
 
 @router.delete("/home")
 def deletar_home(usuario_logado=Depends(validar_token)):
-    if usuario_logado["tipo"] != "ADMIN":
+    if usuario_logado["tipo"] not in ("ADMIN", "SUPERADMIN"):
         raise HTTPException(status_code=403, detail="Acesso negado.")
     model.deletar_home()
     return {"ok": True}

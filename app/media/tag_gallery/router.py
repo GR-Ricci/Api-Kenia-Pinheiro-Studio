@@ -7,7 +7,7 @@ router = APIRouter(tags=["Tag"])
 
 
 def _requer_admin(usuario_logado):
-    if usuario_logado["tipo"] != "ADMIN":
+    if usuario_logado["tipo"] not in ("ADMIN", "SUPERADMIN"):
         raise HTTPException(status_code=403, detail="Acesso negado.")
 
 
@@ -21,7 +21,7 @@ def criar_tag(dados: TagRequest, usuario_logado=Depends(validar_token)):
 
 
 @router.get("/tags", response_model=list[TagResponse])
-def listar_tags(usuario_logado=Depends(validar_token)):
+def listar_tags():
     return service.obter_tags()
 
 

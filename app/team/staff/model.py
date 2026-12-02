@@ -13,7 +13,7 @@ def listar_staff():
             usuario.ativo,
             profissional.imagem_url,
             profissional.bio,
-            usuario.superadmin
+            (usuario.tipo = 'SUPERADMIN') AS superadmin
         FROM usuario
         LEFT JOIN profissional ON profissional.id_usuario = usuario.id
         ORDER BY
@@ -55,7 +55,7 @@ def obter_staff_completo(id_usuario):
             usuario.ativo,
             profissional.imagem_url,
             profissional.bio,
-            usuario.superadmin
+            (usuario.tipo = 'SUPERADMIN') AS superadmin
         FROM usuario
         LEFT JOIN profissional ON profissional.id_usuario = usuario.id
         WHERE usuario.id = %s

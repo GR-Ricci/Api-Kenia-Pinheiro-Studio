@@ -11,7 +11,7 @@ router = APIRouter(tags=["Carousel"])
 
 
 def _requer_admin(usuario_logado):
-    if usuario_logado["tipo"] != "ADMIN":
+    if usuario_logado["tipo"] not in ("ADMIN", "SUPERADMIN"):
         raise HTTPException(status_code=403, detail="Acesso negado.")
 
 
@@ -25,7 +25,7 @@ def criar_foto(dados: CarouselRequest, usuario_logado=Depends(validar_token)):
 
 
 @router.get("/carrossel", response_model=list[CarouselResponse])
-def listar_fotos(usuario_logado=Depends(validar_token)):
+def listar_fotos():
     return service.listar()
 
 

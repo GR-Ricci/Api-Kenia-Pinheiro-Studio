@@ -17,6 +17,5 @@ def criar_subservico(dados: SubservicoRequest, usuario_logado=Depends(validar_to
 @router.get("/subservicos", response_model=list[SubservicoResponse])
 def listar_subservicos(
     id_servico: int | None = None,
-    usuario_logado=Depends(validar_token),
 ):
     return service.obter_subservicos(id_servico)

@@ -11,13 +11,12 @@ SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 ALGORITHM = "HS256"
 
 
-def gerar_token(id_usuario, tipo, superadmin):
+def gerar_token(id_usuario, tipo):
     tempo_expiracao = datetime.now(timezone.utc) + timedelta(days=7)
 
     payload = {
         "id": id_usuario,
         "tipo": tipo,
-        "superadmin": superadmin,      # ← NOVO
         "exp": tempo_expiracao,
     }
 
@@ -31,7 +30,7 @@ def verificar_login(email, senha):
     if dados_usuario is None:
         raise ValueError("E-mail ou senha incorretos")
 
-    id_usuario, senha_hash, tipo, ativo, superadmin = dados_usuario   # ← +superadmin
+    id_usuario, senha_hash, tipo, ativo = dados_usuario
 
     senha_valida = bcrypt.checkpw(senha.encode(), senha_hash.encode())
 
@@ -41,11 +40,10 @@ def verificar_login(email, senha):
     if not ativo:
         raise ValueError("Usuário não vinculado")
 
-    token_jwt = gerar_token(id_usuario, tipo, superadmin)
+    token_jwt = gerar_token(id_usuario, tipo)
 
     return {
         "access_token": token_jwt,
         "tipo": tipo,
-        "superadmin": superadmin,      # ← NOVO (útil pro front saber)
         "id": id_usuario,
     }

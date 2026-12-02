@@ -28,6 +28,9 @@ class PacoteRequest(BaseModel):
 
 class PacoteItemResponse(BaseModel):
     id: int
+    id_profissional: int | None = None
+    nome_profissional: str | None = None
+    imagem_profissional_url: Nullable = None
     id_subservico: int
     nome_subservico: str
     nome_servico: str

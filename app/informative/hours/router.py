@@ -7,7 +7,7 @@ router = APIRouter(tags=["Funcionamento"])
 
 
 def _requer_admin(usuario_logado):
-    if usuario_logado["tipo"] != "ADMIN":
+    if usuario_logado["tipo"] not in ("ADMIN", "SUPERADMIN"):
         raise HTTPException(status_code=403, detail="Acesso negado.")
 
 

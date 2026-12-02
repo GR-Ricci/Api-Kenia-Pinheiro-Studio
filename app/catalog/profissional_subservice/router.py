@@ -11,16 +11,16 @@ router = APIRouter(tags=["ProfissionalSubservice"])
 
 
 def _requer_profissional_ou_admin(usuario_logado):
-    if usuario_logado["tipo"] not in ("ADMIN", "PROFISSIONAL"):
+    if usuario_logado["tipo"] not in ("ADMIN", "PROFISSIONAL", "SUPERADMIN"):
         raise HTTPException(status_code=403, detail="Acesso negado.")
 
 
 def _resolve_id_prof(usuario_logado, id_prof_solicitado: int | None):
     """
-    ADMIN: pode consultar qualquer id_profissional (se passar no body/URL).
+    ADMIN e SUPERADMIN: podem consultar qualquer id_profissional (se passar no body/URL).
     PROFISSIONAL: só pode o próprio.
     """
-    if usuario_logado["tipo"] == "ADMIN":
+    if usuario_logado["tipo"] in ("ADMIN", "SUPERADMIN"):
         if id_prof_solicitado:
             return id_prof_solicitado
 
@@ -70,11 +70,9 @@ def listar_meus_subservicos(usuario_logado=Depends(validar_token)):
 )
 def listar_de_profissional(
         id_profissional: int,
-        usuario_logado=Depends(validar_token),
 ):
-    _requer_profissional_ou_admin(usuario_logado)
-    id_prof = _resolve_id_prof(usuario_logado, id_profissional)
-    return service.listar_de_profissional(id_prof)
+    # Leitura pública para a vitrine e o agendamento.
+    return service.listar_de_profissional(id_profissional)
 
 
 @router.put(

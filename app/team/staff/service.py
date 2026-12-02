@@ -26,5 +26,7 @@ def remover(id_usuario):
     if not usuario:
         raise ValueError("Usuário não encontrado.")
 
+    if usuario["tipo"] == "SUPERADMIN":
+        raise ValueError("O superadmin não pode ser excluído.")
     model.deletar_usuario_completo(id_usuario)
     return {"ok": True}
